@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2340" height="980" viewBox="0 0 2340 980" role="img" aria-label="Взаимодействие процессов FOVорит · от заявки до закрытия">
+  <defs>
+    <marker id="ah" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#1c1712"/>
+    </marker>
+    <marker id="rh" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#9f2d2d"/>
+    </marker>
+    <clipPath id="k1"><rect x="214" y="236" width="220" height="84" rx="14"/></clipPath>
+    <clipPath id="k2"><rect x="834" y="236" width="280" height="84" rx="14"/></clipPath>
+    <clipPath id="k3"><rect x="1624" y="236" width="250" height="84" rx="14"/></clipPath>
+    <clipPath id="k4"><rect x="214" y="400" width="220" height="84" rx="14"/></clipPath>
+    <clipPath id="k5"><rect x="524" y="400" width="250" height="84" rx="14"/></clipPath>
+    <clipPath id="k6"><rect x="864" y="400" width="220" height="84" rx="14"/></clipPath>
+    <clipPath id="k7"><rect x="1184" y="400" width="250" height="84" rx="14"/></clipPath>
+    <clipPath id="k8"><rect x="214" y="752" width="220" height="84" rx="14"/></clipPath>
+    <clipPath id="k9"><rect x="1719" y="752" width="250" height="84" rx="14"/></clipPath>
+    <clipPath id="k10"><rect x="2084" y="752" width="210" height="84" rx="14"/></clipPath>
+  </defs>
+  <rect width="2340" height="980" fill="#f3eee6"/>
+  <text x="48" y="58" fill="#1c1712" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="600">Взаимодействие процессов</text>
+  <text x="48" y="90" fill="#6f655c" font-family="Segoe UI, Arial, sans-serif" font-size="16">FOVорит · от заявки до закрытия</text>
+  <line x1="1688" y1="46" x2="1768" y2="46" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="1780" y="51" fill="#1c1712" font-family="Segoe UI, Arial, sans-serif" font-size="14">ход заказа</text>
+  <line x1="1688" y1="78" x2="1768" y2="78" stroke="#9f2d2d" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#rh)"/>
+  <text x="1780" y="83" fill="#9f2d2d" font-family="Segoe UI, Arial, sans-serif" font-size="14">возврат</text>
+  <rect x="188" y="112" width="2104" height="232" rx="18" fill="#fff7f2" stroke="#eadfd3"/>
+  <rect x="188" y="360" width="2104" height="340" rx="18" fill="#f3f7f4" stroke="#e3ebe4"/>
+  <rect x="188" y="716" width="2104" height="220" rx="18" fill="#f7f3ec" stroke="#eadfd3"/>
+  <text x="0" y="0" fill="#c4622d" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" transform="translate(78,228) rotate(-90)">Клиент</text>
+  <text x="0" y="0" fill="#1e4a38" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" transform="translate(78,530) rotate(-90)">Исполнение</text>
+  <text x="0" y="0" fill="#8c6239" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" transform="translate(78,826) rotate(-90)">Учёт</text>
+  <path d="M214 794 H132 V278 H214" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M324 320 V400" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M434 442 H524" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M774 442 H864" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M974 400 V320" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M1114 278 H1309 V400" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M1434 442 H1664 V320" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M1844 320 V752" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M1969 794 H2084" fill="none" stroke="#1c1712" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M649 484 V640 H324 V484" fill="none" stroke="#9f2d2d" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#rh)"/>
+  <path d="M1749 320 V575 H1309 V484" fill="none" stroke="#9f2d2d" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#rh)"/>
+  <g clip-path="url(#k1)"><rect x="214" y="236" width="220" height="84" fill="#fffdf9"/><rect x="214" y="236" width="7" height="84" fill="#c4622d"/></g>
+  <g clip-path="url(#k2)"><rect x="834" y="236" width="280" height="84" fill="#fffdf9"/><rect x="834" y="236" width="7" height="84" fill="#c4622d"/></g>
+  <g clip-path="url(#k3)"><rect x="1624" y="236" width="250" height="84" fill="#fffdf9"/><rect x="1624" y="236" width="7" height="84" fill="#c4622d"/></g>
+  <g clip-path="url(#k4)"><rect x="214" y="400" width="220" height="84" fill="#fffdf9"/><rect x="214" y="400" width="7" height="84" fill="#1e4a38"/></g>
+  <g clip-path="url(#k5)"><rect x="524" y="400" width="250" height="84" fill="#fffdf9"/><rect x="524" y="400" width="7" height="84" fill="#1e4a38"/></g>
+  <g clip-path="url(#k6)"><rect x="864" y="400" width="220" height="84" fill="#fffdf9"/><rect x="864" y="400" width="7" height="84" fill="#1e4a38"/></g>
+  <g clip-path="url(#k7)"><rect x="1184" y="400" width="250" height="84" fill="#fffdf9"/><rect x="1184" y="400" width="7" height="84" fill="#1e4a38"/></g>
+  <g clip-path="url(#k8)"><rect x="214" y="752" width="220" height="84" fill="#fffdf9"/><rect x="214" y="752" width="7" height="84" fill="#8c6239"/></g>
+  <g clip-path="url(#k9)"><rect x="1719" y="752" width="250" height="84" fill="#fffdf9"/><rect x="1719" y="752" width="7" height="84" fill="#8c6239"/></g>
+  <g clip-path="url(#k10)"><rect x="2084" y="752" width="210" height="84" fill="#fffdf9"/><rect x="2084" y="752" width="7" height="84" fill="#8c6239"/></g>
+  <rect x="214.5" y="236.5" width="219" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="834.5" y="236.5" width="279" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="1624.5" y="236.5" width="249" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="214.5" y="400.5" width="219" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="524.5" y="400.5" width="249" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="864.5" y="400.5" width="219" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="1184.5" y="400.5" width="249" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="214.5" y="752.5" width="219" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="1719.5" y="752.5" width="249" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <rect x="2084.5" y="752.5" width="209" height="83" rx="14" fill="none" stroke="#e4d9c8"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#1c1712">
+    <text x="324" y="272" text-anchor="middle" font-size="16" font-weight="600">Заявка</text>
+    <text x="324" y="296" text-anchor="middle" font-size="12" fill="#6f655c">Новый заказ</text>
+    <text x="974" y="272" text-anchor="middle" font-size="16" font-weight="600">Согласование цены</text>
+    <text x="974" y="296" text-anchor="middle" font-size="12" fill="#6f655c">Клиент подтверждает</text>
+    <text x="1749" y="272" text-anchor="middle" font-size="16" font-weight="600">Приёмка</text>
+    <text x="1749" y="296" text-anchor="middle" font-size="12" fill="#6f655c">Закрыть или спор</text>
+    <text x="324" y="436" text-anchor="middle" font-size="16" font-weight="600">Очередь логиста</text>
+    <text x="324" y="460" text-anchor="middle" font-size="12" fill="#6f655c">В обработке</text>
+    <text x="649" y="436" text-anchor="middle" font-size="16" font-weight="600">Назначение или пул</text>
+    <text x="649" y="460" text-anchor="middle" font-size="12" fill="#6f655c">Авто или вручную</text>
+    <text x="974" y="436" text-anchor="middle" font-size="16" font-weight="600">Выезд</text>
+    <text x="974" y="460" text-anchor="middle" font-size="12" fill="#6f655c">Путь, место, диагноз</text>
+    <text x="1309" y="436" text-anchor="middle" font-size="16" font-weight="600">Ремонт и передача</text>
+    <text x="1309" y="460" text-anchor="middle" font-size="12" fill="#6f655c">Чек и себестоимость</text>
+    <text x="324" y="788" text-anchor="middle" font-size="16" font-weight="600">Каталог услуг</text>
+    <text x="324" y="812" text-anchor="middle" font-size="12" fill="#6f655c">Категория и поломка</text>
+    <text x="1844" y="788" text-anchor="middle" font-size="16" font-weight="600">Комиссия и выплата</text>
+    <text x="1844" y="812" text-anchor="middle" font-size="12" fill="#6f655c">Запчасти мастеру</text>
+    <text x="2189" y="788" text-anchor="middle" font-size="16" font-weight="600">Отчёт директора</text>
+    <text x="2189" y="812" text-anchor="middle" font-size="12" fill="#6f655c">Выручка и кадры</text>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1c1712">
+    <text x="158" y="530" text-anchor="middle" transform="rotate(-90 158 530)" stroke="#f3eee6" stroke-width="5" paint-order="stroke">в заявку</text>
+    <text x="336" y="366" stroke="#fff7f2" stroke-width="5" paint-order="stroke">новый заказ</text>
+    <text x="479" y="430" text-anchor="middle" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">назначить</text>
+    <text x="819" y="430" text-anchor="middle" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">принял</text>
+    <text x="986" y="366" stroke="#fff7f2" stroke-width="5" paint-order="stroke">цена</text>
+    <text x="1210" y="268" text-anchor="middle" stroke="#fff7f2" stroke-width="5" paint-order="stroke">согласие</text>
+    <text x="1549" y="430" text-anchor="middle" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">передано</text>
+    <text x="1856" y="540" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">закрыт</text>
+    <text x="2026" y="782" text-anchor="middle" stroke="#f7f3ec" stroke-width="5" paint-order="stroke">выручка</text>
+    <text x="486" y="664" text-anchor="middle" fill="#9f2d2d" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">не принял · 5 мин</text>
+    <text x="1529" y="563" text-anchor="middle" fill="#9f2d2d" stroke="#f3f7f4" stroke-width="5" paint-order="stroke">спор</text>
+  </g>
+</svg>

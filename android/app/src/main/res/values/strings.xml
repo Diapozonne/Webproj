@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FOVорит</string>
+    <string name="default_server">http://10.231.66.113:3000</string>
+</resources>

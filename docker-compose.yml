@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nado
+      POSTGRES_PASSWORD: nado
+      POSTGRES_DB: nado
+    ports:
+      - "54329:5432"
+    volumes:
+      - nado_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nado -d nado"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  nado_pg:

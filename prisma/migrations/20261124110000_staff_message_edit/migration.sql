@@ -1,0 +1,1 @@
+ALTER TABLE "StaffMessage" ADD COLUMN "editedAt" TIMESTAMP(3);

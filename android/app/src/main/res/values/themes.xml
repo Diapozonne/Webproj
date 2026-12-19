@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FOVorit" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#C4622D</item>
+        <item name="colorPrimaryDark">#8C3E16</item>
+        <item name="colorAccent">#C4622D</item>
+        <item name="android:statusBarColor">#F3EEE6</item>
+        <item name="android:navigationBarColor">#F3EEE6</item>
+        <item name="android:windowBackground">#F3EEE6</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

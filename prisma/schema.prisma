@@ -1,0 +1,515 @@
+// FOVорит — биржа ремонта техники.
+// Кадровая модель, заказы, распределение, финансы и матрица прав.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  MASTER
+  LOGIST
+  ADMIN
+  DIRECTOR
+}
+
+enum EmploymentStatus {
+  PENDING
+  ACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+enum OnlineStatus {
+  ONLINE
+  OFFLINE
+  BUSY
+}
+
+enum MasterLevel {
+  JUNIOR
+  MIDDLE
+  SENIOR
+  EXPERT
+}
+
+enum OrderStatus {
+  NEW
+  PROCESSING
+  ASSIGNED
+  POOL
+  ACCEPTED
+  ON_THE_WAY
+  ARRIVED
+  DIAGNOSING
+  DIAGNOSIS_DONE
+  AWAITING_PARTS
+  IN_PROGRESS
+  COMPLETED
+  HANDED_OVER
+  CLOSED
+  CANCELLED
+  DISPUTED
+}
+
+enum Urgency {
+  NORMAL
+  URGENT
+  EMERGENCY
+}
+
+enum AssignmentMode {
+  AUTO
+  MANUAL
+  POOL
+}
+
+enum AssignmentState {
+  PENDING
+  ACCEPTED
+  DECLINED
+  TIMEOUT
+  REASSIGNED
+}
+
+enum PriceStatus {
+  NONE
+  PROPOSED
+  APPROVED
+  REJECTED
+}
+
+enum MediaKind {
+  PROBLEM
+  BEFORE
+  AFTER
+  DOCUMENT
+  RECEIPT
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum StaffRoomKind {
+  MASTERS
+  DIRECT
+}
+
+model User {
+  id               String           @id @default(cuid())
+  email            String           @unique
+  passwordHash     String
+  name             String
+  phone            String?
+  role             Role
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  blocked          Boolean          @default(false)
+  sessionVersion   Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  clientProfile      ClientProfile?
+  masterProfile      MasterProfile?
+  staffProfile       StaffProfile?
+  addresses          Address[]
+  clientOrders       Order[]              @relation("ClientOrders")
+  masterOrders       Order[]              @relation("MasterOrders")
+  logistOrders       Order[]              @relation("LogistOrders")
+  statusEvents       OrderStatusHistory[]
+  logistAssignments  OrderAssignment[]    @relation("AssignmentByLogist")
+  masterAssignments  OrderAssignment[]    @relation("AssignmentOfMaster")
+  messages           Message[]
+  reviewsWritten     Review[]             @relation("ReviewAuthor")
+  reviewsGot         Review[]             @relation("ReviewTarget")
+  payouts            Payout[]
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+  notesWritten       DisciplinaryNote[]   @relation("NoteAuthor")
+  notesGot           DisciplinaryNote[]   @relation("NoteSubject")
+  media              OrderMedia[]
+  invitations        Invitation[]
+  staffRooms         StaffRoomMember[]
+  staffMessages      StaffMessage[]       @relation("StaffMessageAuthor")
+}
+
+model ClientProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes  String?
+}
+
+model StaffProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String
+  team              String?
+  hiredAt           DateTime  @default(now())
+  terminatedAt      DateTime?
+  terminationReason String?
+}
+
+model MasterProfile {
+  id                String         @id @default(cuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level             MasterLevel    @default(JUNIOR)
+  rating            Float          @default(5)
+  reviewCount       Int            @default(0)
+  hourlyRate        Int            @default(1500)
+  serviceRadiusKm   Float          @default(12)
+  zoneId            String?
+  zone              Zone?          @relation(fields: [zoneId], references: [id])
+  team              String?
+  onlineStatus      OnlineStatus   @default(OFFLINE)
+  lat               Float?
+  lng               Float?
+  locationAt        DateTime?
+  hiredAt           DateTime       @default(now())
+  terminatedAt      DateTime?
+  terminationReason String?
+  bio               String?
+  mentorId          String?
+  mentor            MasterProfile? @relation("Mentorship", fields: [mentorId], references: [id], onDelete: SetNull)
+  mentees           MasterProfile[] @relation("Mentorship")
+  maxActiveOrders   Int            @default(3)
+  documents         MasterDocument[]
+  specializations   MasterSpecialization[]
+}
+
+model MasterDocument {
+  id              String        @id @default(cuid())
+  masterProfileId String
+  master          MasterProfile @relation(fields: [masterProfileId], references: [id], onDelete: Cascade)
+  title           String
+  verified        Boolean       @default(false)
+}
+
+model MasterSpecialization {
+  masterProfileId String
+  categoryId      String
+  master          MasterProfile   @relation(fields: [masterProfileId], references: [id], onDelete: Cascade)
+  category        ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([masterProfileId, categoryId])
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  city      String
+  street    String
+  lat       Float
+  lng       Float
+  isDefault Boolean @default(false)
+  orders    Order[]
+}
+
+model Zone {
+  id       String          @id @default(cuid())
+  city     String
+  name     String
+  lat      Float
+  lng      Float
+  radiusKm Float
+  masters  MasterProfile[]
+}
+
+model ServiceCategory {
+  id              String                 @id @default(cuid())
+  name            String
+  slug            String                 @unique
+  description     String?
+  active          Boolean                @default(true)
+  faults          FaultType[]
+  tariffs         Tariff[]
+  orders          Order[]
+  specializations MasterSpecialization[]
+}
+
+model FaultType {
+  id         String          @id @default(cuid())
+  categoryId String
+  category   ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name       String
+  orders     Order[]
+}
+
+model Tariff {
+  id                  String           @id @default(cuid())
+  categoryId          String?
+  category            ServiceCategory? @relation(fields: [categoryId], references: [id])
+  name                String
+  basePrice           Int
+  urgentMultiplier    Float            @default(1.5)
+  emergencyMultiplier Float            @default(2)
+  active              Boolean          @default(true)
+}
+
+model Order {
+  id           String          @id @default(cuid())
+  number       Int             @unique @default(autoincrement())
+  clientId     String
+  client       User            @relation("ClientOrders", fields: [clientId], references: [id])
+  masterId     String?
+  master       User?           @relation("MasterOrders", fields: [masterId], references: [id])
+  logistId     String?
+  logist       User?           @relation("LogistOrders", fields: [logistId], references: [id])
+  categoryId   String
+  category     ServiceCategory @relation(fields: [categoryId], references: [id])
+  faultTypeId  String?
+  faultType    FaultType?      @relation(fields: [faultTypeId], references: [id])
+  addressId    String?
+  address      Address?        @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  addressLine  String
+  lat          Float
+  lng          Float
+  description  String
+  urgency      Urgency         @default(NORMAL)
+  desiredAt    DateTime?
+  budget       Int?
+  agreedPrice  Int?
+  priceStatus  PriceStatus     @default(NONE)
+  status       OrderStatus     @default(NEW)
+  cancelReason String?
+  commission   Int             @default(0)
+  masterPayout Int             @default(0)
+  partsCost    Int             @default(0)
+  slaDeadline  DateTime?
+  assignedAt   DateTime?
+  acceptedAt   DateTime?
+  completedAt  DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  history     OrderStatusHistory[]
+  assignments OrderAssignment[]
+  messages    Message[]
+  media       OrderMedia[]
+  review      Review?
+  payout      Payout?
+
+  @@index([status, createdAt])
+  @@index([clientId])
+  @@index([masterId])
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  actorId    String?
+  actor      User?        @relation(fields: [actorId], references: [id])
+  comment    String?
+  lat        Float?
+  lng        Float?
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderAssignment {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  masterId    String?
+  master      User?           @relation("AssignmentOfMaster", fields: [masterId], references: [id])
+  logistId    String?
+  logist      User?           @relation("AssignmentByLogist", fields: [logistId], references: [id])
+  mode        AssignmentMode
+  state       AssignmentState
+  distanceKm  Float?
+  expiresAt   DateTime?
+  comment     String?
+  createdAt   DateTime        @default(now())
+  respondedAt DateTime?
+
+  @@index([orderId, createdAt])
+  @@index([masterId, state])
+}
+
+model OrderMedia {
+  id        String    @id @default(cuid())
+  orderId   String
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?     @relation(fields: [authorId], references: [id])
+  kind      MediaKind
+  url       String
+  createdAt DateTime  @default(now())
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  orderId   String       @unique
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User         @relation("ReviewAuthor", fields: [authorId], references: [id])
+  masterId  String
+  master    User         @relation("ReviewTarget", fields: [masterId], references: [id])
+  rating    Int
+  text      String?
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+}
+
+model Payout {
+  id         String       @id @default(cuid())
+  orderId    String       @unique
+  order      Order        @relation(fields: [orderId], references: [id])
+  masterId   String
+  master     User         @relation(fields: [masterId], references: [id])
+  gross      Int
+  commission Int
+  net        Int
+  status     PayoutStatus @default(PENDING)
+  paidAt     DateTime?
+  createdAt  DateTime     @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  payload    Json?
+  critical   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([critical, createdAt])
+}
+
+model RolePermission {
+  id         String @id @default(cuid())
+  role       Role
+  permission String
+
+  @@unique([role, permission])
+}
+
+model DisciplinaryNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("NoteSubject", fields: [userId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("NoteAuthor", fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  email       String
+  role        Role
+  token       String    @unique
+  expiresAt   DateTime
+  createdById String
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Notification {
+  id           String              @id @default(cuid())
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  body         String
+  href         String?
+  channel      NotificationChannel @default(IN_APP)
+  read         Boolean             @default(false)
+  deliveryNote String?
+  createdAt    DateTime            @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model StaffRoom {
+  id        String        @id @default(cuid())
+  kind      StaffRoomKind
+  directKey String?       @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  members   StaffRoomMember[]
+  messages  StaffMessage[]
+}
+
+model StaffRoomMember {
+  id         String    @id @default(cuid())
+  roomId     String
+  userId     String
+  lastReadAt DateTime?
+  room       StaffRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model StaffMessage {
+  id        String         @id @default(cuid())
+  roomId    String
+  room      StaffRoom      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User           @relation("StaffMessageAuthor", fields: [senderId], references: [id])
+  body      String
+  replyToId String?
+  replyTo   StaffMessage?  @relation("StaffReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   StaffMessage[] @relation("StaffReplies")
+  createdAt DateTime       @default(now())
+  editedAt  DateTime?
+
+  @@index([roomId, createdAt])
+}
+
+model PlatformSetting {
+  id                       String  @id @default("default")
+  commissionPercent        Int     @default(20)
+  assignmentTimeoutMinutes Int     @default(5)
+  slaResponseMinutes       Int     @default(15)
+  slaCompleteHours         Int     @default(24)
+  autoAssignEnabled        Boolean @default(true)
+  maxMasterLoad            Int     @default(3)
+  companyName              String  @default("FOVорит")
+}
