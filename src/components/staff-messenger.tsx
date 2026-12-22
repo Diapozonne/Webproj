@@ -14,7 +14,7 @@ type Inbox = {
 
 type Thread = { id: string; title: string; subtitle: string; kind: string }
 
-const TINTS = ["#1e4a38", "#c4622d", "#3d4f7c", "#6b3f4a", "#3f5e4a", "#8a5a2a"]
+const TINTS = ["var(--walnut)", "var(--olive)", "#655e50", "#53402d", "#55563d", "#786649"]
 
 function tint(name: string) {
   let hash = 0
@@ -30,12 +30,50 @@ async function readJson<T>(response: Response): Promise<T & { error?: string }> 
   return (await response.json()) as T & { error?: string }
 }
 
+async function fetchChat<T>(url: string, signal?: AbortSignal) {
+  const response = await fetch(url, { cache: "no-store", signal })
+  const data = await readJson<T>(response)
+  if (!response.ok) throw new Error(data.error)
+  return data
+}
+
 export function StaffMessenger() {
+  const roomId = useSearchParams().get("room")
+  const [inbox, setInbox] = useState<Inbox | null>(null)
+  const [inboxError, setInboxError] = useState<string | null>(null)
+  const inboxTicket = useRef(0)
+
+  const loadInbox = useCallback((signal?: AbortSignal) => {
+    const ticket = ++inboxTicket.current
+    return fetchChat<Inbox>("/api/staff-chat", signal).then(data => {
+      if (ticket !== inboxTicket.current || signal?.aborted) return
+      setInboxError(null)
+      setInbox(data)
+      const total = data.rooms.reduce((sum, room) => sum + room.unread, 0)
+      window.dispatchEvent(new CustomEvent("fov-chat-unread", { detail: total }))
+    }).catch(() => {
+      if (ticket === inboxTicket.current && !signal?.aborted) setInboxError("Не удалось открыть чаты")
+    })
+  }, [])
+
+  useEffect(() => {
+    const request = new AbortController()
+    void loadInbox(request.signal)
+    return () => request.abort()
+  }, [loadInbox])
+
+  // Список сохраняется, а сообщения и черновик относятся только к выбранному диалогу.
+  return <Conversation key={roomId} roomId={roomId} inbox={inbox} loadInbox={loadInbox} inboxError={inboxError} />
+}
+
+function Conversation({ roomId, inbox, loadInbox, inboxError }: {
+  roomId: string | null
+  inbox: Inbox | null
+  loadInbox: () => Promise<void>
+  inboxError: string | null
+}) {
   const pathname = usePathname()
   const router = useRouter()
-  const params = useSearchParams()
-  const roomId = params.get("room")
-  const [inbox, setInbox] = useState<Inbox | null>(null)
   const [thread, setThread] = useState<Thread | null>(null)
   const [messages, setMessages] = useState<StaffChatMessage[]>([])
   const [query, setQuery] = useState("")
@@ -55,88 +93,37 @@ export function StaffMessenger() {
   const stick = useRef(true)
   const readStamp = useRef<string | null | undefined>(undefined)
   const landed = useRef(false)
-  const inboxTicket = useRef(0)
-
-  const loadInbox = useCallback(async () => {
-    const ticket = ++inboxTicket.current
-    try {
-      const response = await fetch("/api/staff-chat", { cache: "no-store" })
-      const data = await readJson<Inbox>(response)
-      if (ticket !== inboxTicket.current) return
-      if (!response.ok) {
-        setError(data.error ?? "Не удалось открыть чаты")
-        return
-      }
+  const loadMessages = useCallback((id: string, signal: AbortSignal) => {
+    type RoomData = { room: Thread; messages: StaffChatMessage[]; readBefore: string | null }
+    return fetchChat<RoomData>(`/api/staff-chat/rooms/${id}`, signal).then(data => {
+      if (signal.aborted) return
       setError(null)
-      setInbox(data)
-      const total = data.rooms.reduce((sum, room) => sum + room.unread, 0)
-      window.dispatchEvent(new CustomEvent("fov-chat-unread", { detail: total }))
-    } catch {
-      if (ticket !== inboxTicket.current) return
-      setError("Не удалось открыть чаты")
-    }
-  }, [])
-
-  const loadMessages = useCallback(async (id: string) => {
-    const response = await fetch(`/api/staff-chat/rooms/${id}`, { cache: "no-store" })
-    const data = await readJson<{ room: Thread; messages: StaffChatMessage[]; readBefore: string | null }>(response)
-    if (!response.ok) {
-      setError(data.error ?? "Чат недоступен")
-      return
-    }
-    setError(null)
-    setThread(data.room)
-    setMessages(data.messages)
-    if (readStamp.current === undefined) {
-      readStamp.current = data.readBefore
-      setReadBefore(data.readBefore)
-    }
-    setInbox((current) => {
-      if (!current) return current
-      const rooms = current.rooms.map((item) => (item.id === id ? { ...item, unread: 0 } : item))
-      const total = rooms.reduce((sum, room) => sum + room.unread, 0)
-      window.dispatchEvent(new CustomEvent("fov-chat-unread", { detail: total }))
-      return { ...current, rooms }
+      setThread(data.room)
+      setMessages(data.messages)
+      if (readStamp.current === undefined) {
+        readStamp.current = data.readBefore
+        setReadBefore(data.readBefore)
+      }
+      void loadInbox()
+    }).catch(() => {
+      if (!signal.aborted) setError("Чат недоступен")
     })
-    void loadInbox()
   }, [loadInbox])
 
   useEffect(() => {
-    void loadInbox()
-  }, [loadInbox])
-
-  useEffect(() => {
-    if (!roomId) {
-      setThread(null)
-      setMessages([])
-      setReply(null)
-      setEditing(null)
-      setMenu(null)
-      return
-    }
-    setReply(null)
-    setEditing(null)
-    setMenu(null)
-    setFinder("")
-    setFindOpen(false)
-    setHit(0)
-    readStamp.current = undefined
-    setReadBefore(null)
-    landed.current = false
-    stick.current = true
-    setAway(false)
-    void loadMessages(roomId)
-  }, [roomId, loadMessages])
-
-  useEffect(() => {
+    const request = new AbortController()
+    if (roomId) void loadMessages(roomId, request.signal)
     const source = new EventSource("/api/realtime")
     source.onmessage = (event) => {
       const data = JSON.parse(event.data) as { type?: string; roomId?: string }
       if (data.type !== "staff-chat") return
-      if (data.roomId && data.roomId === roomId) void loadMessages(data.roomId)
+      if (data.roomId && data.roomId === roomId) void loadMessages(data.roomId, request.signal)
       else void loadInbox()
     }
-    return () => source.close()
+    return () => {
+      request.abort()
+      source.close()
+    }
   }, [roomId, loadInbox, loadMessages])
 
   useEffect(() => {
@@ -280,12 +267,14 @@ export function StaffMessenger() {
     node.scrollTo({ top: node.scrollHeight, behavior: "smooth" })
   }
 
-  if (error && !inbox) {
-    return <div className="grid h-full place-items-center px-6 text-center text-sm text-muted">{error}</div>
+  const problem = error ?? inboxError
+  if (problem && !inbox) {
+    return <div className="grid h-full place-items-center px-6 text-center text-sm text-muted">{problem}</div>
   }
 
   return (
-    <div className="flex h-full min-h-0 bg-paper">
+    <div className="relative flex h-full min-h-0 bg-paper">
+      {problem && <p role="alert" className="absolute inset-x-2 top-2 z-10 rounded bg-card p-3 text-center text-danger shadow">{problem}</p>}
       <aside className={cn("flex min-h-0 w-full flex-col bg-foam md:w-[22rem] md:border-r md:border-line", roomId ? "hidden md:flex" : "flex")}>
         <div className="shrink-0 px-4 pb-3 pt-4">
           <h1 className="font-display text-2xl">Сообщения</h1>

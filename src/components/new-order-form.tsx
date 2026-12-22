@@ -1,13 +1,16 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import Image from "next/image"
+import { Smartphone, Wrench } from "lucide-react"
+import { devices } from "@/lib/service-items"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { createOrder } from "@/server/actions"
 import { OrderMap } from "@/components/order-map"
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui"
 
 type Fault = { id: string; name: string }
-type Category = { id: string; name: string; faults: Fault[] }
+type Category = { slug: string; id: string; name: string; faults: Fault[] }
 type Address = { id: string; label: string; city: string; street: string; lat: number; lng: number }
 
 const CENTER = { lat: 55.0303, lng: 82.9204 }
@@ -19,11 +22,15 @@ export function NewOrderForm({
 }: {
   categories: Category[]
   addresses: Address[]
-  initial?: { categoryId?: string; description?: string; addressId?: string }
+  initial?: { device?: string; categoryId?: string; description?: string; addressId?: string }
 }) {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? categories[0]?.id ?? "")
+  const [device, setDevice] = useState(initial?.device ?? "")
+  const category = categories.find(item => item.id === categoryId)
+  const availableDevices = devices.filter(([, slug]) => slug === category?.slug)
+  const service = availableDevices.find(([key]) => key === device)
   const [faultTypeId, setFaultTypeId] = useState("")
   const [description, setDescription] = useState(initial?.description ?? "")
   const [urgency, setUrgency] = useState<"NORMAL" | "URGENT" | "EMERGENCY">("NORMAL")
@@ -38,7 +45,7 @@ export function NewOrderForm({
   const [files, setFiles] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const faults = useMemo(() => categories.find((item) => item.id === categoryId)?.faults ?? [], [categories, categoryId])
+  const faults = category?.faults ?? []
 
   async function search() {
     const response = await fetch(`/api/geocode?q=${encodeURIComponent(`${city} ${query}`)}`)
@@ -51,7 +58,7 @@ export function NewOrderForm({
     const result = await createOrder({
       categoryId,
       faultTypeId: faultTypeId || undefined,
-      description,
+      description: service ? "Ремонт " + service[2] + ". " + description : description,
       urgency,
       budget: budget ? Number(budget) : undefined,
       desiredAt: desiredAt || undefined,
@@ -72,21 +79,39 @@ export function NewOrderForm({
 
   return (
     <Card>
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-copper">Шаг {step + 1} из 3</p>
+      <ol className="order-steps" aria-label="Шаги оформления">
+        {["Техника", "Проблема", "Адрес"].map((label, index) => (
+          <li key={label} aria-current={index === step ? "step" : undefined}>{index + 1}. {label}</li>
+        ))}
+      </ol>
       {step === 0 ? (
-        <div className="mt-4 grid gap-4">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setCategoryId(category.id)}
-                className={`rounded-2xl border px-4 py-4 text-left ${categoryId === category.id ? "border-copper bg-orange-50" : "border-line bg-white"}`}
-              >
-                {category.name}
-              </button>
-            ))}
+        <div className="grid gap-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {categories.map(category => {
+              const image = devices.find(([, slug]) => slug === category.slug)?.[0]
+              return (
+                <button key={category.id} type="button" className="device-choice"
+                  aria-pressed={categoryId === category.id}
+                  onClick={() => {
+                    if (categoryId !== category.id) {
+                      setCategoryId(category.id)
+                      setDevice("")
+                      setFaultTypeId("")
+                    }
+                  }}>
+                  <div>{image === "mobile" ? <Smartphone size={68} /> :
+                    image ? <Image alt="" width={100} height={100} unoptimized src={`/service/ii-${image}.png`} /> : <Wrench size={52} />}</div>
+                  <span>{category.name}</span>
+                </button>
+              )
+            })}
           </div>
+          {availableDevices.length > 0 && <Field label="Услуга">
+            <Select value={device} onChange={event => setDevice(event.target.value)}>
+              <option value="">Другая или не знаю точно</option>
+              {availableDevices.map(([key, , title]) => <option key={key} value={key}>Ремонт {title}</option>)}
+            </Select>
+          </Field>}
           <Field label="Неисправность">
             <Select value={faultTypeId} onChange={(event) => setFaultTypeId(event.target.value)}>
               <option value="">Не знаю точно</option>
@@ -99,7 +124,8 @@ export function NewOrderForm({
       ) : null}
       {step === 1 ? (
         <div className="mt-4 grid gap-4">
-          <Field label="Что случилось">
+          {service && <p className="font-semibold text-copper">Ремонт {service[2]}</p>}
+          <Field label="Что случилось" hint="Напишите хотя бы 10 символов.">
             <Textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Когда началось, что уже пробовали" />
           </Field>
           <Field label="Срочность">
@@ -171,7 +197,7 @@ export function NewOrderForm({
               </Field>
               <OrderMap
                 center={point}
-                markers={[{ id: "pin", lat: point.lat, lng: point.lng, label: "А", color: "#c4622d" }]}
+                markers={[{ id: "pin", lat: point.lat, lng: point.lng, label: "А", color: "var(--walnut)" }]}
                 onPick={(lat, lng) => setPoint({ lat, lng })}
               />
               <p className="text-xs text-muted">Точка на карте: {point.lat.toFixed(5)}, {point.lng.toFixed(5)}. Можно поставить её нажатием.</p>
@@ -186,7 +212,7 @@ export function NewOrderForm({
       <div className="mt-5 flex gap-2">
         {step > 0 ? <Button type="button" variant="ghost" onClick={() => setStep((value) => value - 1)}>Назад</Button> : null}
         {step < 2 ? (
-          <Button type="button" onClick={() => setStep((value) => value + 1)}>Дальше</Button>
+          <Button type="button" disabled={!categoryId || (step === 1 && description.trim().length < 10)} onClick={() => setStep((value) => value + 1)}>Дальше</Button>
         ) : (
           <Button type="button" onClick={() => void submit()} disabled={pending}>{pending ? "Отправляем…" : "Создать заказ"}</Button>
         )}

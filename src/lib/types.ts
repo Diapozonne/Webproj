@@ -8,7 +8,7 @@ export type Fail = {
   orders?: { id: string; number: string; title: string }[]
 }
 
-export type Result<T extends object = {}> = ({ ok: true } & T) | Fail
+export type Result<T extends object = object> = ({ ok: true } & T) | Fail
 
 export function fail(error: string, extra?: Omit<Fail, "ok" | "error">): Fail {
   return { ok: false, error, ...extra }

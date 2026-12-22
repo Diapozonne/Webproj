@@ -7,6 +7,16 @@ import { signIn, signOut } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { fail, type Result } from "@/lib/types"
 
+// Формируем только внутренний путь, адрес перенаправления клиент не задаёт.
+function afterAuth(data: FormData) {
+  const category = data.get("orderCategory")
+  if (typeof category !== "string") return "/enter"
+  const params = new URLSearchParams({ order: "1", category })
+  const device = data.get("device")
+  if (typeof device === "string" && device) params.set("device", device)
+  return "/enter?" + params.toString()
+}
+
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Укажите имя"),
   email: z.email("Укажите почту"),
@@ -18,7 +28,7 @@ export async function login(formData: FormData): Promise<Result> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   try {
-    await signIn("credentials", { email, password, redirectTo: "/enter" })
+    await signIn("credentials", { email, password, redirectTo: afterAuth(formData) })
   } catch (error) {
     if (error instanceof AuthError) return fail("Неверная почта или пароль, либо доступ закрыт")
     throw error
@@ -54,7 +64,7 @@ export async function register(formData: FormData): Promise<Result> {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: "/enter",
+      redirectTo: afterAuth(formData),
     })
   } catch (error) {
     if (error instanceof AuthError) return fail("Аккаунт создан, но войти не удалось")

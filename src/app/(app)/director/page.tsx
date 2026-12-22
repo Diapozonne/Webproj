@@ -55,7 +55,7 @@ export default async function DirectorHome() {
         <div className="mt-3 grid gap-2">
           {stats.doneOrders.length === 0 ? <p className="text-sm text-muted">Пока нет выполненных заказов со стоимостью.</p> : null}
           {stats.doneOrders.map((order) => (
-            <Link key={order.id} href={`/director/orders/${order.id}`} className="flex items-start justify-between gap-3 rounded-2xl bg-foam px-3 py-3">
+            <Link key={order.id} href={`/director/orders/${order.id}`} className="flex min-w-0 items-start justify-between gap-3 rounded-2xl bg-foam px-3 py-3">
               <span className="min-w-0">
                 <span className="block font-medium">{order.number}</span>
                 <span className="block truncate text-sm text-muted">{order.title}</span>

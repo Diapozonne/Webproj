@@ -1,21 +1,52 @@
 @import "tailwindcss" source(none);
 @source "..";
 
+/* Палитра №4804. Базовые цвета одинаковы для сайта и кабинетов. */
+:root {
+  --walnut: #6e5b42;
+  --sand: #b5a991;
+  --mist: #d2d2d2;
+  --stone: #bfbbb5;
+  --olive: #14160a;
+  --ivory: #faf9f6;
+}
+
+@font-face {
+  font-family: Neris;
+  src: url("/service/nerislight.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+@font-face {
+  font-family: Neris;
+  src: url("/service/nerissemibold.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 600 900;
+}
+
 @theme {
-  --font-sans: var(--font-manrope), "Segoe UI", sans-serif;
-  --font-display: var(--font-unbounded), "Segoe UI", sans-serif;
-  --color-paper: #f3eee6;
-  --color-ink: #1c1712;
-  --color-copper: #c4622d;
-  --color-copper-dark: #8c3e14;
-  --color-pine: #1e4a38;
-  --color-sidebar: #241c16;
-  --color-foam: #f7f3ec;
-  --color-line: #e4d9c8;
-  --color-muted: #6f655c;
-  --color-card: #fffdf9;
+  --font-sans: Neris, Arial, sans-serif;
+  --font-display: Neris, Arial, sans-serif;
+  --color-paper: #f5f4f0;
+  --color-action: var(--walnut);
+  --color-on-action: #fff;
+  --color-action-hover: #53442f;
+  --color-selected: var(--sand);
+  --color-on-selected: var(--olive);
+  --radius-xl: 4px;
+  --radius-2xl: 5px;
+  --radius-3xl: 6px;
+  --color-ink: var(--olive);
+  --color-copper: var(--walnut);
+  --color-copper-dark: #50422f;
+  --color-pine: #443d2b;
+  --color-sidebar: var(--olive);
+  --color-foam: #efede7;
+  --color-line: #ddd9d2;
+  --color-muted: #605c52;
+  --color-card: #ffffff;
   --color-danger: #9f2d2d;
-  --color-ok: #2c6b4a;
+  --color-ok: #4b6036;
 }
 
 * { box-sizing: border-box; }
@@ -25,17 +56,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 420px at 0% -10%, rgba(196, 98, 45, 0.16), transparent 55%),
-    radial-gradient(700px 380px at 100% 0%, rgba(30, 74, 56, 0.1), transparent 50%),
-    var(--color-paper);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 button, input, select, textarea { font: inherit; }
 
-::selection { background: #f0c7ae; }
+::selection { color: var(--olive); background: var(--sand); }
+:focus-visible { outline-color: var(--walnut); }
+input, select, textarea { accent-color: var(--walnut); }
 
 :root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -62,8 +92,8 @@ button:active:not(:disabled) { transform: scale(0.98); }
 }
 
 @keyframes breathe {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(196, 98, 45, 0.45); }
-  70% { box-shadow: 0 0 0 12px rgba(196, 98, 45, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(110, 91, 66, 0.45); }
+  70% { box-shadow: 0 0 0 12px rgba(110, 91, 66, 0); }
 }
 
 .rise { animation: rise 0.9s var(--ease) both; }
@@ -121,41 +151,41 @@ a:hover .brand-mark { transform: scale(1.06); }
 .leaflet-container { height: 100%; width: 100%; max-width: 100%; z-index: 0; border-radius: 1rem; font-family: inherit; }
 .leaflet-popup-content-wrapper { border-radius: 1rem; box-shadow: 0 16px 36px rgba(60, 40, 20, 0.14); }
 .leaflet-popup-content { margin: 12px 14px; line-height: 1.35; }
-.leaflet-popup-content a { color: #c4622d; font-weight: 600; }
+.leaflet-container .leaflet-popup-content a { color: var(--walnut); font-weight: 600; }
 
 html[data-theme="dark"] {
-  --color-paper: #14110f;
-  --color-ink: #f6efe6;
-  --color-copper: #e07a45;
-  --color-copper-dark: #c4622d;
-  --color-pine: #9dccb4;
-  --color-sidebar: #0c0a09;
-  --color-foam: #1c1815;
-  --color-line: #3a322c;
-  --color-muted: #b7aa9e;
-  --color-card: #221c18;
+  --color-paper: var(--olive);
+  --color-ink: var(--ivory);
+  --color-action: var(--sand);
+  --color-on-action: var(--olive);
+  --color-action-hover: #cfc3ab;
+  --color-copper: var(--walnut);
+  --color-copper-dark: var(--walnut);
+  --color-pine: #554937;
+  --color-sidebar: #100f0b;
+  --color-foam: #343329;
+  --color-line: #504d42;
+  --color-muted: #cdc7bb;
+  --color-card: #26261e;
   --color-danger: #f0a0a0;
-  --color-ok: #9dccb4;
+  --color-ok: #c3d6a5;
   color-scheme: dark;
 }
 
 html[data-theme="dark"] body {
-  background:
-    radial-gradient(900px 420px at 0% -10%, rgba(224, 122, 69, 0.16), transparent 55%),
-    radial-gradient(700px 380px at 100% 0%, rgba(157, 204, 180, 0.08), transparent 50%),
-    var(--color-paper);
+  background: var(--color-paper);
 }
 
 html[data-theme="dark"] .bg-white { background-color: var(--color-card); }
-html[data-theme="dark"] .bg-white\/95 { background-color: rgb(34 28 24 / 0.95); }
-html[data-theme="dark"] .bg-white\/90 { background-color: rgb(34 28 24 / 0.9); }
-html[data-theme="dark"] .bg-white\/80 { background-color: rgb(34 28 24 / 0.8); }
-html[data-theme="dark"] .bg-white\/70 { background-color: rgb(34 28 24 / 0.7); }
-html[data-theme="dark"] .hover\:bg-white\/70:hover { background-color: rgb(34 28 24 / 0.7); }
-html[data-theme="dark"] .bg-orange-50 { background-color: #3a2a22; }
+html[data-theme="dark"] .bg-white\/95 { background-color: rgb(38 38 30 / 0.95); }
+html[data-theme="dark"] .bg-white\/90 { background-color: rgb(38 38 30 / 0.9); }
+html[data-theme="dark"] .bg-white\/80 { background-color: rgb(38 38 30 / 0.8); }
+html[data-theme="dark"] .bg-white\/70 { background-color: rgb(38 38 30 / 0.7); }
+html[data-theme="dark"] .hover\:bg-white\/70:hover { background-color: rgb(38 38 30 / 0.7); }
+html[data-theme="dark"] :is(.bg-orange-50, .bg-amber-50) { background-color: #433728; }
 html[data-theme="dark"] .bg-amber-100 { background-color: #3a2e1c; }
 html[data-theme="dark"] .text-amber-950 { color: #f6e7c1; }
 html[data-theme="dark"] .chat-bubble:not(.bg-copper) {
-  background-color: #3a312b;
-  border-color: #6a584c;
+  background-color: #38372d;
+  border-color: #585446;
 }

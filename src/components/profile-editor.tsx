@@ -57,7 +57,7 @@ export function ProfileEditor({
             <Field label="Название"><Input name="label" placeholder="Дом" /></Field>
             <Field label="Город"><Input name="city" defaultValue="Новосибирск" /></Field>
             <Field label="Улица"><Input name="street" /></Field>
-            <OrderMap center={point} markers={[{ id: "a", lat: point.lat, lng: point.lng, label: "А", color: "#c4622d" }]} onPick={(lat, lng) => setPoint({ lat, lng })} />
+            <OrderMap center={point} markers={[{ id: "a", lat: point.lat, lng: point.lng, label: "А", color: "var(--walnut)" }]} onPick={(lat, lng) => setPoint({ lat, lng })} />
             <Button type="submit">Добавить адрес</Button>
           </form>
         </Card>

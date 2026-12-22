@@ -6,7 +6,11 @@ import type { MapMarker } from "@/components/map-view"
 
 export function FleetMap({ markers }: { markers: MapMarker[] }) {
   const [items, setItems] = useState(markers)
-  useEffect(() => setItems(markers), [markers])
+  const [previous, setPrevious] = useState(markers)
+  if (previous !== markers) {
+    setPrevious(markers)
+    setItems(markers)
+  }
   useEffect(() => {
     const source = new EventSource("/api/realtime")
     source.onmessage = (event) => {

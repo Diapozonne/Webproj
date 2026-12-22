@@ -67,8 +67,8 @@ export function OrderWorkspace({ order, candidates }: { order: OrderView; candid
 
   const masterPoint = live ?? (order.masterLat != null && order.masterLng != null ? { lat: order.masterLat, lng: order.masterLng } : null)
   const markers = [
-    { id: "client", lat: order.lat, lng: order.lng, label: "А", color: "#1e4a38", title: order.addressLine },
-    ...(masterPoint ? [{ id: "master", lat: masterPoint.lat, lng: masterPoint.lng, label: "М", color: "#c4622d", title: order.masterName ?? "Мастер" }] : []),
+    { id: "client", lat: order.lat, lng: order.lng, label: "А", color: "var(--olive)", title: order.addressLine },
+    ...(masterPoint ? [{ id: "master", lat: masterPoint.lat, lng: masterPoint.lng, label: "М", color: "var(--walnut)", title: order.masterName ?? "Мастер" }] : []),
   ]
 
   return (

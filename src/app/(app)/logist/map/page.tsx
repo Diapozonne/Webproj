@@ -29,7 +29,7 @@ export default async function LogistMapPage() {
         lat: master.lat!,
         lng: master.lng!,
         label: "М",
-        color: master.onlineStatus === "BUSY" ? "#9f2d2d" : "#c4622d",
+        color: master.onlineStatus === "BUSY" ? "#9f2d2d" : "var(--walnut)",
         title: master.user.name,
         href: job ? `/logist/orders/${job.id}` : undefined,
         lines: [
@@ -52,7 +52,7 @@ export default async function LogistMapPage() {
   ]
   return (
     <>
-      <PageHeader eyebrow="Мониторинг" title="Мастера и активные заказы" description="Медные точки — мастера, зелёные — адреса заказов. Позиция обновляется, когда мастер в пути." />
+      <PageHeader eyebrow="Мониторинг" title="Мастера и активные заказы" description="Коричневым отмечены мастера, красным — занятые мастера, зелёным — адреса заказов. Позиция обновляется, когда мастер в пути." />
       <FleetMap markers={markers} />
     </>
   )

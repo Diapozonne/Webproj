@@ -1,16 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 type Bridge = { openServerSettings: () => void }
 
+const subscribe = () => () => {}
+
 export function ServerSettingsButton() {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    setVisible(navigator.userAgent.includes("FOVoritApp"))
-  }, [])
-
+  const visible = useSyncExternalStore(subscribe, () => navigator.userAgent.includes("FOVoritApp"), () => false)
   if (!visible) return null
 
   return (

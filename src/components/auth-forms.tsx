@@ -1,61 +1,67 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { Eye, EyeOff } from "lucide-react"
 import { login, register } from "@/server/auth-actions"
-import { Button, Field, Input } from "@/components/ui"
+import s from "./landing.module.css"
 
-export function LoginForm() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+type Intent = { order?: boolean; category?: string; device?: string }
 
-  return (
-    <form
-      className="grid gap-5"
-      onSubmit={async (event) => {
-        event.preventDefault()
-        setPending(true)
-        const body = new FormData()
-        body.set("email", email)
-        body.set("password", password)
-        const result = await login(body)
-        setPending(false)
-        if (result && !result.ok) setError(result.error)
-      }}
-    >
-      <Field label="Почта">
-        <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required />
-      </Field>
-      <Field label="Пароль">
-        <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
-      </Field>
-      {error ? <p className="text-sm text-danger">{error}</p> : null}
-      <Button type="submit" size="lg" disabled={pending}>{pending ? "Входим…" : "Войти"}</Button>
-    </form>
-  )
+export function LoginForm(props: Intent) {
+  return <AuthForm {...props} creating={false} />
 }
 
-export function RegisterForm() {
-  const router = useRouter()
+export function RegisterForm(props: Intent) {
+  return <AuthForm {...props} creating />
+}
+
+function AuthForm({ order, category, device, creating }: Intent & { creating: boolean }) {
+  const [visible, setVisible] = useState(false)
+  const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={async (event) => {
-        event.preventDefault()
-        const result = await register(new FormData(event.currentTarget))
+    <form onSubmit={async event => {
+      event.preventDefault()
+      if (pending) return
+      const data = new FormData(event.currentTarget)
+      setPending(true)
+      setError(null)
+      try {
+        // Сервер проверяет данные и сам перенаправляет пользователя после успеха.
+        const result = await (creating ? register(data) : login(data))
         if (result && !result.ok) setError(result.error)
-        else router.refresh()
-      }}
-    >
-      <Field label="Имя"><Input name="name" required /></Field>
-      <Field label="Почта"><Input name="email" type="email" required /></Field>
-      <Field label="Телефон"><Input name="phone" required /></Field>
-      <Field label="Пароль"><Input name="password" type="password" minLength={8} required /></Field>
-      {error ? <p className="text-sm text-danger">{error}</p> : null}
-      <Button type="submit" size="lg">Создать аккаунт</Button>
+      } finally {
+        setPending(false)
+      }
+    }}>
+      {order && <input type="hidden" name="orderCategory" value={category ?? ""} />}
+      {order && device && <input type="hidden" name="device" value={device} />}
+      {creating && <label>Имя
+        <input name="name" autoComplete="name" placeholder="Как к вам обращаться" minLength={2} required />
+      </label>}
+      <label>Почта
+        <input name="email" type="email" autoComplete={creating ? "email" : "username"} placeholder="name@example.com" required />
+      </label>
+      {creating && <label>Телефон
+        <input name="phone" type="tel" autoComplete="tel" placeholder="+7 (___) ___-__-__" minLength={6} required />
+      </label>}
+      <div>
+        <label htmlFor="auth-password">Пароль</label>
+        <div className={s.password}>
+          <input id="auth-password" name="password" type={visible ? "text" : "password"}
+            minLength={creating ? 8 : undefined} autoComplete={creating ? "new-password" : "current-password"}
+            placeholder={creating ? "Не менее 8 символов" : "Введите пароль"} required />
+          <button type="button" aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+            onClick={() => setVisible(!visible)}>
+            {visible ? <EyeOff size={21} /> : <Eye size={21} />}
+          </button>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <button className={s.button} type="submit" disabled={pending}>
+        {creating ? (pending ? "Создаём аккаунт…" : "Создать аккаунт") : (pending ? "Входим…" : "Войти")}
+      </button>
     </form>
   )
 }
