@@ -1,5 +1,6 @@
 "use server"
 
+import { newEmailSchema } from "@/lib/new-email"
 import { hash } from "bcryptjs"
 import { AuthError } from "next-auth"
 import { z } from "zod"
@@ -19,7 +20,7 @@ function afterAuth(data: FormData) {
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Укажите имя"),
-  email: z.email("Укажите почту"),
+  email: newEmailSchema,
   phone: z.string().trim().min(6, "Укажите телефон"),
   password: z.string().min(8, "Пароль от 8 символов"),
 })
@@ -43,7 +44,7 @@ export async function logout() {
 export async function register(formData: FormData): Promise<Result> {
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
-    email: String(formData.get("email") ?? "").toLowerCase(),
+    email: formData.get("email"),
     phone: formData.get("phone"),
     password: formData.get("password"),
   })

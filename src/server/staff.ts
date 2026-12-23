@@ -1,6 +1,7 @@
 import "server-only"
 import type { EmploymentStatus, MasterLevel, Role } from "@prisma/client"
 import { randomBytes, randomInt } from "node:crypto"
+import { newEmailSchema } from "@/lib/new-email"
 import { hash } from "bcryptjs"
 import { isTerminal } from "@/lib/order-machine"
 import { orderNumber } from "@/lib/utils"
@@ -46,10 +47,11 @@ export async function createStaff(input: {
   const actor = await director()
   if (!("id" in actor)) return actor
   if (!input.confirm) return fail("Подтвердите кадровое действие")
-  const email = input.email.trim().toLowerCase()
   const name = input.name.trim()
   if (name.length < 3) return fail("Укажите ФИО")
-  if (!email.includes("@")) return fail("Укажите почту")
+  const parsedEmail = newEmailSchema.safeParse(input.email)
+  if (!parsedEmail.success) return fail(parsedEmail.error.issues[0].message)
+  const email = parsedEmail.data
   if (input.phone.trim().length < 6) return fail("Укажите телефон")
   const exists = await prisma.user.findUnique({ where: { email } })
   if (exists) return fail("Такая почта уже есть")

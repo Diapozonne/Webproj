@@ -1,5 +1,6 @@
 "use client"
 
+import { NewEmailInput } from "@/components/new-email-input"
 import { useState } from "react"
 import Link from "next/link"
 import { createStaff } from "@/server/actions"
@@ -74,7 +75,7 @@ export function HireForm({
           </Select>
         </Field>
         <Field label="ФИО"><Input name="name" required /></Field>
-        <Field label="Почта"><Input name="email" type="email" required /></Field>
+        <Field label="Почта"><NewEmailInput /></Field>
         <Field label="Телефон"><Input name="phone" required /></Field>
         <Field label="Дата выхода"><Input name="hiredAt" type="date" required /></Field>
         <Field label="Команда / бригада"><Input name="team" /></Field>

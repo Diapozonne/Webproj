@@ -1,5 +1,6 @@
 "use client"
 
+import { NewEmailInput } from "@/components/new-email-input"
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { login, register } from "@/server/auth-actions"
@@ -41,7 +42,9 @@ function AuthForm({ order, category, device, creating }: Intent & { creating: bo
         <input name="name" autoComplete="name" placeholder="Как к вам обращаться" minLength={2} required />
       </label>}
       <label>Почта
-        <input name="email" type="email" autoComplete={creating ? "email" : "username"} placeholder="name@example.com" required />
+        {creating ? <NewEmailInput /> : (
+          <input name="email" type="email" autoComplete="username" placeholder="name@example.com" required />
+        )}
       </label>
       {creating && <label>Телефон
         <input name="phone" type="tel" autoComplete="tel" placeholder="+7 (___) ___-__-__" minLength={6} required />

@@ -11,7 +11,7 @@
     "db:setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
-    "test": "node --import tsx --test src/lib/geo.test.ts src/lib/order-machine.test.ts src/lib/permissions.test.ts src/lib/settlement.test.ts src/lib/staff-chat.test.ts"
+    "test": "node --import tsx --test src/lib/new-email.test.ts src/lib/geo.test.ts src/lib/order-machine.test.ts src/lib/permissions.test.ts src/lib/settlement.test.ts src/lib/staff-chat.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -31,6 +31,7 @@
     "react-leaflet": "^5.0.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
+    "tlds": "^1.261.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
